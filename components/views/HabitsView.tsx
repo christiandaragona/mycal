@@ -6,6 +6,7 @@ import { uid, todayStr, shouldShowHabitOnDate } from '@/lib/utils'
 import { Habit } from '@/lib/types'
 import HabitRow from '../HabitRow'
 import { Modal } from '../modals/AddEventModal'
+import { Pencil, Trash2, Flame } from 'lucide-react'
 
 const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
@@ -18,55 +19,43 @@ export default function HabitsView() {
   const todayHabits = habits.filter(h => shouldShowHabitOnDate(h.frequency, h.customDays, today))
 
   return (
-    <div style={{ padding: 20, maxWidth: 600, margin: '0 auto' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
+    <div style={{ padding: '24px 24px', maxWidth: 600, margin: '0 auto' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 28 }}>
         <div>
-          <div style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: 2 }}>HABITS</div>
-          <div style={{ fontSize: 20, fontWeight: 700 }}>Track Your Progress</div>
+          <div className="section-label" style={{ marginBottom: 6 }}>HABITS</div>
+          <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: -0.5 }}>Track Your Progress</div>
         </div>
         <button className="btn-primary" onClick={() => setShowAdd(true)}>+ Add Habit</button>
       </div>
 
-      {/* Today's habits */}
-      <div style={{ marginBottom: 28 }}>
-        <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 10 }}>
-          TODAY'S HABITS
-        </div>
+      {/* Today */}
+      <div style={{ marginBottom: 32 }}>
+        <div className="section-label" style={{ marginBottom: 10 }}>TODAY</div>
         {todayHabits.length === 0 ? (
-          <div style={{ color: 'var(--text-muted)', fontSize: 13, textAlign: 'center', padding: 20, border: '1px dashed var(--border)', borderRadius: 10 }}>
+          <div style={{ color: 'var(--text-muted)', fontSize: 11, textAlign: 'center', padding: 20, border: '1px dashed var(--border)', borderRadius: 10 }}>
             No habits scheduled for today
           </div>
         ) : (
           todayHabits.map(h => {
             const log = habitLogs.find(l => l.habitId === h.id && l.date === today)
             return (
-              <div key={h.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div key={h.id} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <div style={{ flex: 1 }}>
                   <HabitRow habit={h} log={log} date={today} onUpdate={upsertHabitLog} />
                 </div>
-                <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
-                  <button
-                    onClick={() => setEditHabit(h)}
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 14, color: 'var(--text-muted)' }}
-                  >✏️</button>
-                  <button
-                    onClick={() => deleteHabit(h.id)}
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 14, color: 'var(--text-muted)' }}
-                  >🗑️</button>
-                </div>
+                <button className="btn-icon" onClick={() => setEditHabit(h)}><Pencil size={13} strokeWidth={1.5} /></button>
+                <button className="btn-icon" onClick={() => deleteHabit(h.id)}><Trash2 size={13} strokeWidth={1.5} /></button>
               </div>
             )
           })
         )}
       </div>
 
-      {/* All habits */}
-      {habits.length > todayHabits.length && (
+      {/* Other habits not scheduled today */}
+      {habits.filter(h => !shouldShowHabitOnDate(h.frequency, h.customDays, today)).length > 0 && (
         <div>
-          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', letterSpacing: 2, marginBottom: 10 }}>
-            ALL HABITS
-          </div>
-          {habits.filter(h => !todayHabits.includes(h)).map(h => (
+          <div className="section-label" style={{ marginBottom: 10 }}>OTHER HABITS</div>
+          {habits.filter(h => !shouldShowHabitOnDate(h.frequency, h.customDays, today)).map(h => (
             <div key={h.id} style={{
               display: 'flex',
               alignItems: 'center',
@@ -78,17 +67,18 @@ export default function HabitsView() {
               marginBottom: 6,
             }}>
               <div>
-                <div style={{ fontWeight: 600, fontSize: 13 }}>{h.name}</div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-                  {h.frequency === 'custom'
-                    ? h.customDays.map(d => DAY_LABELS[d]).join(', ')
-                    : h.frequency}
-                  {' · '}🔥 {h.streak} day streak
+                <div style={{ fontSize: 13, fontWeight: 600 }}>{h.name}</div>
+                <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>
+                  {h.frequency === 'custom' ? h.customDays.map(d => DAY_LABELS[d]).join(', ') : h.frequency}
                 </div>
               </div>
-              <div style={{ display: 'flex', gap: 6 }}>
-                <button onClick={() => setEditHabit(h)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 14 }}>✏️</button>
-                <button onClick={() => deleteHabit(h.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 14 }}>🗑️</button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 3, color: '#ffd300' }}>
+                  <Flame size={12} strokeWidth={1.5} fill={h.streak > 0 ? '#ffd300' : 'none'} />
+                  <span style={{ fontSize: 11, fontWeight: 700 }}>{h.streak}</span>
+                </div>
+                <button className="btn-icon" onClick={() => setEditHabit(h)}><Pencil size={13} strokeWidth={1.5} /></button>
+                <button className="btn-icon" onClick={() => deleteHabit(h.id)}><Trash2 size={13} strokeWidth={1.5} /></button>
               </div>
             </div>
           ))}
@@ -113,7 +103,7 @@ export default function HabitsView() {
 
 function HabitModal({ existing, onSave, onClose }: { existing?: Habit; onSave: (h: Habit) => void; onClose: () => void }) {
   const [name, setName] = useState(existing?.name ?? '')
-  const [frequency, setFrequency] = useState(existing?.frequency ?? 'daily')
+  const [frequency, setFrequency] = useState<Habit['frequency']>(existing?.frequency ?? 'daily')
   const [customDays, setCustomDays] = useState<number[]>(existing?.customDays ?? [])
   const [goalType, setGoalType] = useState<'checkbox' | 'numeric'>(existing?.goalType ?? 'checkbox')
   const [goalValue, setGoalValue] = useState(existing?.goalValue?.toString() ?? '')
@@ -127,7 +117,7 @@ function HabitModal({ existing, onSave, onClose }: { existing?: Habit; onSave: (
     onSave({
       id: existing?.id ?? uid(),
       name: name.trim(),
-      frequency: frequency as Habit['frequency'],
+      frequency,
       customDays,
       goalType,
       goalValue: goalValue ? parseFloat(goalValue) : undefined,
@@ -138,7 +128,7 @@ function HabitModal({ existing, onSave, onClose }: { existing?: Habit; onSave: (
   }
 
   return (
-    <Modal title={existing ? 'Edit Habit' : 'Add Habit'} onClose={onClose}>
+    <Modal title={existing ? 'Edit Habit' : 'New Habit'} onClose={onClose}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div>
           <label>Habit Name</label>
@@ -156,24 +146,21 @@ function HabitModal({ existing, onSave, onClose }: { existing?: Habit; onSave: (
         </div>
         {frequency === 'custom' && (
           <div>
-            <label>Select Days</label>
+            <label>Days</label>
             <div style={{ display: 'flex', gap: 6 }}>
               {DAY_LABELS.map((d, i) => (
-                <button
-                  key={i}
-                  onClick={() => toggleDay(i)}
-                  style={{
-                    width: 36,
-                    height: 36,
-                    borderRadius: '50%',
-                    border: 'none',
-                    background: customDays.includes(i) ? '#072ac8' : 'var(--bg-input)',
-                    color: customDays.includes(i) ? '#fff' : 'var(--text)',
-                    cursor: 'pointer',
-                    fontSize: 11,
-                    fontFamily: 'inherit',
-                  }}
-                >
+                <button key={i} onClick={() => toggleDay(i)} style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: '50%',
+                  border: `1px solid ${customDays.includes(i) ? 'var(--primary)' : 'var(--border)'}`,
+                  background: customDays.includes(i) ? 'rgba(7,42,200,0.1)' : 'transparent',
+                  color: customDays.includes(i) ? 'var(--primary)' : 'var(--text-muted)',
+                  cursor: 'pointer',
+                  fontSize: 10,
+                  fontFamily: 'inherit',
+                  fontWeight: customDays.includes(i) ? 700 : 400,
+                }}>
                   {d[0]}
                 </button>
               ))}
@@ -184,22 +171,18 @@ function HabitModal({ existing, onSave, onClose }: { existing?: Habit; onSave: (
           <label>Goal Type</label>
           <div style={{ display: 'flex', gap: 8 }}>
             {['checkbox', 'numeric'].map(t => (
-              <button
-                key={t}
-                onClick={() => setGoalType(t as 'checkbox' | 'numeric')}
-                style={{
-                  flex: 1,
-                  padding: '8px',
-                  borderRadius: 8,
-                  border: `2px solid ${goalType === t ? '#072ac8' : 'var(--border)'}`,
-                  background: goalType === t ? 'rgba(7,42,200,0.1)' : 'var(--bg-card)',
-                  color: 'var(--text)',
-                  cursor: 'pointer',
-                  fontFamily: 'inherit',
-                  fontSize: 12,
-                }}
-              >
-                {t === 'checkbox' ? '✓ Checkbox' : '# Numeric'}
+              <button key={t} onClick={() => setGoalType(t as 'checkbox' | 'numeric')} style={{
+                flex: 1, padding: '8px',
+                borderRadius: 7,
+                border: `1px solid ${goalType === t ? 'var(--primary)' : 'var(--border)'}`,
+                background: goalType === t ? 'rgba(7,42,200,0.07)' : 'transparent',
+                color: goalType === t ? 'var(--primary)' : 'var(--text-muted)',
+                cursor: 'pointer',
+                fontFamily: 'inherit',
+                fontSize: 11,
+                transition: 'all 0.12s',
+              }}>
+                {t === 'checkbox' ? '/ Checkbox' : '# Numeric'}
               </button>
             ))}
           </div>
@@ -216,9 +199,9 @@ function HabitModal({ existing, onSave, onClose }: { existing?: Habit; onSave: (
             </div>
           </div>
         )}
-        <div style={{ display: 'flex', gap: 10, marginTop: 4 }}>
+        <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
           <button className="btn-primary" style={{ flex: 1 }} onClick={submit}>
-            {existing ? 'Save Changes' : 'Add Habit'}
+            {existing ? 'Save' : 'Add Habit'}
           </button>
           <button className="btn-ghost" onClick={onClose}>Cancel</button>
         </div>

@@ -5,105 +5,117 @@
   --bg-card: #ffffff;
   --bg-input: #f0f4f7;
   --text: #000000;
-  --text-muted: #555555;
+  --text-muted: #666666;
   --border: #d0d7de;
   --primary: #072ac8;
   --primary-hover: #0520a0;
   --sidebar-bg: #ffffff;
-  --sidebar-border: #d0d7de;
+  --sidebar-border: #e8ecef;
 }
 
 [data-theme="dark"] {
   --bg: #000000;
-  --bg-card: #111111;
+  --bg-card: #0f0f0f;
   --bg-input: #1a1a1a;
   --text: #ffffff;
-  --text-muted: #aaaaaa;
-  --border: #333333;
+  --text-muted: #888888;
+  --border: #2a2a2a;
   --primary: #072ac8;
   --primary-hover: #1a40e0;
-  --sidebar-bg: #0a0a0a;
-  --sidebar-border: #222222;
+  --sidebar-bg: #080808;
+  --sidebar-border: #1e1e1e;
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
-html,
-body {
+html, body {
   height: 100%;
   background-color: var(--bg);
   color: var(--text);
   font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
   overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;
-}
-
-#__next,
-main {
-  min-height: 100%;
+  font-size: 13px;
 }
 
 /* PWA safe areas */
-.safe-top    { padding-top:    env(safe-area-inset-top);    }
-.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
-.safe-left   { padding-left:   env(safe-area-inset-left);   }
-.safe-right  { padding-right:  env(safe-area-inset-right);  }
-
 .pt-safe { padding-top: env(safe-area-inset-top); }
 .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
 
 /* Scrollbar */
-::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar { width: 3px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
 
-/* Focus */
 *:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
+/* Cards */
 .card {
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 10px;
 }
 
+/* Buttons — all transparent by default */
 .btn-primary {
+  background: transparent;
+  color: var(--primary);
+  border: 1px solid var(--primary);
+  border-radius: 7px;
+  padding: 8px 16px;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: background 0.15s, color 0.15s;
+}
+.btn-primary:hover {
   background: var(--primary);
   color: #ffffff;
-  border: none;
-  border-radius: 8px;
-  padding: 10px 18px;
-  font-family: inherit;
-  font-size: 13px;
-  cursor: pointer;
-  transition: background 0.15s;
 }
-.btn-primary:hover { background: var(--primary-hover); }
 
 .btn-ghost {
   background: transparent;
-  color: var(--text);
+  color: var(--text-muted);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 7px;
   padding: 8px 16px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 12px;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  transition: border-color 0.15s, color 0.15s;
 }
-.btn-ghost:hover { background: var(--bg-input); }
+.btn-ghost:hover {
+  border-color: var(--text-muted);
+  color: var(--text);
+}
 
-input, select, textarea {
+.btn-icon {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s, background 0.15s;
+}
+.btn-icon:hover {
+  color: var(--text);
   background: var(--bg-input);
+}
+
+/* Inputs */
+input, select, textarea {
+  background: transparent;
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 10px 12px;
+  border-radius: 7px;
+  padding: 9px 12px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 12px;
   width: 100%;
   transition: border-color 0.15s;
 }
@@ -113,8 +125,18 @@ input:focus, select:focus, textarea:focus {
 }
 
 label {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--text-muted);
   display: block;
-  margin-bottom: 4px;
+  margin-bottom: 5px;
+  letter-spacing: 0.5px;
+}
+
+/* Section label */
+.section-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+  text-transform: uppercase;
 }

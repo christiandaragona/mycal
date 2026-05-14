@@ -5,23 +5,20 @@ import { useStore } from '@/lib/store'
 import { uid } from '@/lib/utils'
 import { DayItem } from '@/lib/types'
 import { Modal } from './AddEventModal'
+import { Receipt, Banknote, Briefcase, Sun, ShoppingBag, Tag } from 'lucide-react'
 
 const TYPES = [
-  { value: 'bill', label: 'Bill Due', icon: '💸' },
-  { value: 'payday', label: 'Pay Day', icon: '💰' },
-  { value: 'workday', label: 'Work Day', icon: '💼' },
-  { value: 'vacation', label: 'Vacation / Day Off', icon: '🌴' },
-  { value: 'errand', label: 'Errand', icon: '📋' },
-  { value: 'custom', label: 'Custom', icon: '📌' },
+  { value: 'bill', label: 'Bill Due', Icon: Receipt },
+  { value: 'payday', label: 'Pay Day', Icon: Banknote },
+  { value: 'workday', label: 'Work Day', Icon: Briefcase },
+  { value: 'vacation', label: 'Vacation', Icon: Sun },
+  { value: 'errand', label: 'Errand', Icon: ShoppingBag },
+  { value: 'custom', label: 'Custom', Icon: Tag },
 ] as const
 
 const TYPE_TAG: Record<string, string> = {
-  bill: 'bills',
-  payday: 'payday',
-  workday: 'workday',
-  vacation: 'vacation',
-  errand: 'errands',
-  custom: 'custom1',
+  bill: 'bills', payday: 'payday', workday: 'workday',
+  vacation: 'vacation', errand: 'errands', custom: 'custom1',
 }
 
 interface Props {
@@ -31,7 +28,7 @@ interface Props {
 }
 
 export default function AddDayItemModal({ defaultDate, onClose, editItem }: Props) {
-  const { addDayItem, updateDayItem, tags } = useStore()
+  const { addDayItem, updateDayItem } = useStore()
   const [type, setType] = useState<DayItem['type']>(editItem?.type ?? 'errand')
   const [label, setLabel] = useState(editItem?.label ?? '')
   const [date, setDate] = useState(editItem?.date ?? defaultDate)
@@ -41,8 +38,7 @@ export default function AddDayItemModal({ defaultDate, onClose, editItem }: Prop
     if (!label.trim()) return
     const item: DayItem = {
       id: editItem?.id ?? uid(),
-      date,
-      type,
+      date, type,
       label: label.trim(),
       amount: amount ? parseFloat(amount) : undefined,
       paid: editItem?.paid ?? false,
@@ -54,35 +50,34 @@ export default function AddDayItemModal({ defaultDate, onClose, editItem }: Prop
     onClose()
   }
 
-  const showAmount = type === 'bill' || type === 'payday'
-
   return (
-    <Modal title={editItem ? 'Edit Item' : 'Add Life Item'} onClose={onClose}>
+    <Modal title={editItem ? 'Edit Item' : 'New Life Item'} onClose={onClose}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div>
           <label>Type</label>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
-            {TYPES.map(t => (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
+            {TYPES.map(({ value, label: lbl, Icon }) => (
               <button
-                key={t.value}
-                onClick={() => setType(t.value as DayItem['type'])}
+                key={value}
+                onClick={() => setType(value as DayItem['type'])}
                 style={{
-                  padding: '10px 8px',
+                  padding: '10px 6px',
                   borderRadius: 8,
-                  border: `2px solid ${type === t.value ? '#072ac8' : 'var(--border)'}`,
-                  background: type === t.value ? 'rgba(7,42,200,0.1)' : 'var(--bg-card)',
+                  border: `1px solid ${type === value ? 'var(--primary)' : 'var(--border)'}`,
+                  background: type === value ? 'rgba(7,42,200,0.07)' : 'transparent',
+                  color: type === value ? 'var(--primary)' : 'var(--text-muted)',
                   cursor: 'pointer',
                   fontSize: 11,
-                  color: 'var(--text)',
                   fontFamily: 'inherit',
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
-                  gap: 4,
+                  gap: 5,
+                  transition: 'all 0.12s',
                 }}
               >
-                <span style={{ fontSize: 20 }}>{t.icon}</span>
-                {t.label}
+                <Icon size={16} strokeWidth={1.5} />
+                {lbl}
               </button>
             ))}
           </div>
@@ -96,15 +91,15 @@ export default function AddDayItemModal({ defaultDate, onClose, editItem }: Prop
           <label>Date</label>
           <input type="date" value={date} onChange={e => setDate(e.target.value)} />
         </div>
-        {showAmount && (
+        {(type === 'bill' || type === 'payday') && (
           <div>
             <label>Amount ($)</label>
             <input type="number" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0.00" step="0.01" />
           </div>
         )}
-        <div style={{ display: 'flex', gap: 10 }}>
+        <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
           <button className="btn-primary" style={{ flex: 1 }} onClick={submit}>
-            {editItem ? 'Save Changes' : 'Add Item'}
+            {editItem ? 'Save' : 'Add Item'}
           </button>
           <button className="btn-ghost" onClick={onClose}>Cancel</button>
         </div>

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useStore } from '@/lib/store'
+import { Menu, Calendar } from 'lucide-react'
 import Sidebar from './Sidebar'
 import TodayView from './views/TodayView'
 import CalendarView from './views/CalendarView'
@@ -29,35 +30,29 @@ export default function AppShell() {
   }
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        height: '100dvh',
-        background: 'var(--bg)',
-        color: 'var(--text)',
-        paddingTop: 'env(safe-area-inset-top)',
-        paddingBottom: 'env(safe-area-inset-bottom)',
-        overflow: 'hidden',
-        fontFamily: "'JetBrains Mono', 'Courier New', monospace",
-      }}
-    >
+    <div style={{
+      display: 'flex',
+      height: '100dvh',
+      background: 'var(--bg)',
+      color: 'var(--text)',
+      paddingTop: 'env(safe-area-inset-top)',
+      paddingBottom: 'env(safe-area-inset-bottom)',
+      overflow: 'hidden',
+      fontFamily: "'JetBrains Mono', 'Courier New', monospace",
+    }}>
       {/* Desktop sidebar */}
       <div className="hidden md:block">
         <Sidebar current={page} onNavigate={setPage} onClose={() => {}} />
       </div>
 
-      {/* Mobile overlay sidebar */}
+      {/* Mobile full-screen overlay sidebar */}
       {sidebarOpen && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 100,
-            background: 'var(--sidebar-bg)',
-            paddingTop: 'env(safe-area-inset-top)',
-            paddingBottom: 'env(safe-area-inset-bottom)',
-          }}
-        >
+        <div style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 100,
+          background: 'var(--sidebar-bg)',
+        }}>
           <Sidebar
             current={page}
             onNavigate={(p) => { setPage(p); setSidebarOpen(false) }}
@@ -67,44 +62,28 @@ export default function AppShell() {
         </div>
       )}
 
-      {/* Main content */}
+      {/* Main */}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         {/* Mobile topbar */}
-        <div
-          className="flex md:hidden"
-          style={{
-            padding: '12px 16px',
-            borderBottom: '1px solid var(--border)',
-            background: 'var(--bg-card)',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}
-        >
-          <button
-            onClick={() => setSidebarOpen(true)}
-            style={{
-              background: 'none',
-              border: 'none',
-              color: 'var(--text)',
-              cursor: 'pointer',
-              fontSize: 20,
-              padding: 4,
-              fontFamily: 'inherit',
-            }}
-            aria-label="Open menu"
-          >
-            ☰
+        <div className="flex md:hidden" style={{
+          padding: '14px 20px',
+          borderBottom: '1px solid var(--border)',
+          background: 'var(--bg-card)',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}>
+          <button className="btn-icon" onClick={() => setSidebarOpen(true)} aria-label="Menu">
+            <Menu size={20} />
           </button>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 18 }}>📅</span>
-            <span style={{ color: '#072ac8', fontWeight: 700, fontSize: 14, letterSpacing: 1 }}>
-              MyCal 1.0
+            <Calendar size={15} color="#072ac8" strokeWidth={2} />
+            <span style={{ color: '#072ac8', fontWeight: 700, fontSize: 12, letterSpacing: 2 }}>
+              MYCAL 1.0
             </span>
           </div>
           <div style={{ width: 28 }} />
         </div>
 
-        {/* Page content */}
         <div style={{ flex: 1, overflow: 'auto' }}>
           {views[page]}
         </div>
